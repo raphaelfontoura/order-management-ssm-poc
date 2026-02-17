@@ -2,6 +2,7 @@ package com.github.raphaelfontoura.order_management_ssm;
 
 import java.util.EnumSet;
 
+import org.apache.commons.logging.Log;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.statemachine.action.Action;
@@ -17,6 +18,14 @@ import org.springframework.statemachine.transition.Transition;
 @Configuration
 @EnableStateMachineFactory
 public class StateMachineConfig extends EnumStateMachineConfigurerAdapter<OrderStates, OrderEvents> {
+
+    public static final Log logger = org.apache.commons.logging.LogFactory.getLog(StateMachineConfig.class);
+
+    private final GithubRestclient restClient;
+
+    public StateMachineConfig(GithubRestclient restClient) {
+        this.restClient = restClient;
+    }
 
     @Override
     public void configure(StateMachineStateConfigurer<OrderStates, OrderEvents> states) throws Exception {
@@ -70,7 +79,7 @@ public class StateMachineConfig extends EnumStateMachineConfigurerAdapter<OrderS
             @Override
             public void transition(Transition<OrderStates, OrderEvents> transition) {
                 if (transition.getTarget().getId() != null) {
-                    System.out.println(
+                    logger.info(
                         "Transitioning from "
                         + (transition.getSource() != null ? transition.getSource().getId() : "none")
                         + " to " 
@@ -83,21 +92,23 @@ public class StateMachineConfig extends EnumStateMachineConfigurerAdapter<OrderS
     @Bean
     Action<OrderStates, OrderEvents> shipOrderAction() {
         return context -> {
-            System.out.println("Shipping order");
+            logger.info("Shipping order");
         };
     }
 
     @Bean
     Action<OrderStates, OrderEvents> payOrderAction() {
         return context -> {
-            System.out.println("Paying order");
+            var result = restClient.getUserInfo("raphaelfontoura");
+            logger.info("Resultado da chamada api: " + result);
+            logger.info("Paying order");
         };
     }
 
     @Bean
     Action<OrderStates, OrderEvents> validateOrderAction() {
         return context -> {
-            System.out.println("Validating order");
+            logger.info("Validating order");
         };
     }
 

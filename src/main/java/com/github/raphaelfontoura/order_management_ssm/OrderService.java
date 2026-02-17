@@ -1,5 +1,7 @@
 package com.github.raphaelfontoura.order_management_ssm;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.statemachine.StateMachine;
@@ -11,6 +13,7 @@ import reactor.core.publisher.Mono;
 @Service
 public class OrderService {
     
+    private static final Log logger = LogFactory.getLog(OrderService.class);
     private StateMachine<OrderStates, OrderEvents> stateMachine;
 
     @Autowired
@@ -22,48 +25,48 @@ public class OrderService {
     }
 
     private void validateOrder() {
-        System.out.println("Validating order...");
+        logger.info("Validating order...");
         stateMachine.sendEvent(Mono.just(
             MessageBuilder.withPayload(OrderEvents.VALIDATE).build()
-        )).subscribe(result -> System.out.println(result.getResultType()));
-        System.out.println("Final state: " + stateMachine.getState().getId());
+        )).subscribe(result -> logger.info(result.getResultType()));
+        logger.info("Final state: " + stateMachine.getState().getId());
     }
 
     public void payOrder() {
-        System.out.println("Paying order...");
+        logger.info("Paying order...");
         stateMachine.sendEvent(Mono.just(
             MessageBuilder.withPayload(OrderEvents.PAY).build()
-        )).subscribe(result -> System.out.println(result.getResultType()));
-        System.out.println("Final state: " + stateMachine.getState().getId());
+        )).subscribe(result -> logger.info(result.getResultType()));
+        logger.info("Final state: " + stateMachine.getState().getId());
     }
 
     public void shipOrder() {
-        System.out.println("Shipping order...");
+        logger.info("Shipping order...");
         stateMachine.sendEvent(Mono.just(
             MessageBuilder.withPayload(OrderEvents.SHIP).build()
-        )).subscribe(result -> System.out.println(result.getResultType()));
-        System.out.println("Final state: " + stateMachine.getState().getId());
+        )).subscribe(result -> logger.info(result.getResultType()));
+        logger.info("Final state: " + stateMachine.getState().getId());
     }
 
     public void completeOrder() {
-        System.out.println("Completing order...");
+        logger.info("Completing order...");
         stateMachine.sendEvent(Mono.just(
             MessageBuilder.withPayload(OrderEvents.COMPLETE).build()
-        )).subscribe(result -> System.out.println(result.getResultType()));
-        System.out.println("Final state: " + stateMachine.getState().getId());
+        )).subscribe(result -> logger.info(result.getResultType()));
+        logger.info("Final state: " + stateMachine.getState().getId());
         
         stopOrderSaga();
     }
 
     private void stopOrderSaga() {
-        System.out.println("Stopping saga...");
+        logger.info("Stopping saga...");
         stateMachine.stopReactively().subscribe();
     }
 
     private void initOrderSaga() {
-        System.out.println("Initializing order saga...");
+        logger.info("Initializing order saga...");
         stateMachine = stateMachineFactory.getStateMachine();
         stateMachine.startReactively().subscribe();
-        System.out.println("Final state: " + stateMachine.getState().getId());
+        logger.info("Final state: " + stateMachine.getState().getId());
     }
 }
